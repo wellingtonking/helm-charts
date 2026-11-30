@@ -31,6 +31,16 @@ entries:
   mendicant-agent:
   - apiVersion: v2
     appVersion: 2.0.0
+    created: "2026-11-30T16:26:27.461827-05:00"
+    description: Serial Mendicant scanner worker using the outbound work protocol
+    digest: 62510c12e7c4e936b78c7aa41a6c4e8129072b06c2b57d9e7eba643ab5363e2f
+    name: mendicant-agent
+    type: application
+    urls:
+    - https://wellingtonking.github.io/helm-charts/mendicant-agent-0.7.1.tgz
+    version: 0.7.1
+  - apiVersion: v2
+    appVersion: 2.0.0
     created: "2026-11-25T21:26:42.18599-05:00"
     description: Serial Mendicant scanner worker using the outbound work protocol
     digest: 965d608f4d8cbb62d8b76c33995ef88deaf3d539631d3e617ab5a3d8bd3a3cca
@@ -215,4 +225,4 @@ entries:
     urls:
     - https://wellingtonking.github.io/helm-charts/rabbitmq-messaging-topology-operator-0.0.1.tgz
     version: 0.0.1
-generated: "2026-11-25T21:26:42.185115-05:00"
+generated: "2026-11-30T16:26:27.461225-05:00"

@@ -45,7 +45,7 @@ Container restart within the same Pod preserves it; Pod replacement loses it. Th
 This headroom is a minimum validation guard, not guaranteed free space. Keep staging, filesystem overhead, and other node consumers in mind.
 The physical volume does not enforce the worker's byte accounting; existing claims and shared node disks can still run out of space.
 
-The cache mounts at `/var/lib/mendicant/database`; writable scratch remains separately mounted at `/tmp` with a 2-GiB limit.
+The cache mounts at `/var/lib/mendicant/database`; writable scratch remains separately mounted at `/tmp` with a 4-GiB limit.
 Do not mount cache storage over `/app/cache`, which contains the immutable fallback database.
 The Pod retains UID/GID/fsGroup 10001, a read-only root filesystem, and Recreate deployment strategy.
 `fsGroupChangePolicy: OnRootMismatch` applies only to supporting persistent-volume drivers, not emptyDir.

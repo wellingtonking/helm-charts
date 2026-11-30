@@ -146,7 +146,7 @@ spec:
           {{- end }}
         - name: scratch
           emptyDir:
-            sizeLimit: 2Gi
+            sizeLimit: 4Gi
         - name: credential
           secret:
             secretName: {{ .Values.token.secretName }}

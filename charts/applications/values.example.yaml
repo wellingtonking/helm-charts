@@ -74,6 +74,7 @@ argocdApplications:
     # Full syncPolicy — deep-merged with default.spec.syncPolicy (app wins).
     syncPolicy:
       automated:
+        enabled: false # Since ArgoCD 3.1.0
         prune: true
         selfHeal: true
         allowEmpty: false

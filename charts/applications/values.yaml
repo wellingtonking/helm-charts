@@ -58,9 +58,10 @@ default:
     # NOT prune resources automatically.
     syncPolicy:
       automated:
-        prune: false      # !! never delete live resources automatically
-        selfHeal: false   # !! never auto-revert manual changes
-        allowEmpty: false
+        enabled: false    # do not sync automatically by default
+        prune: false      # do not delete left-over resources automatically by default
+        selfHeal: false   # do not auto-revert manual changes by default
+        allowEmpty: false # do not allow pruning everything until nothing is left
       syncOptions:
         - CreateNamespace=true
       retry:

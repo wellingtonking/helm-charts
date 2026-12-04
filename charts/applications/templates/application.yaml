@@ -86,7 +86,7 @@ spec:
   {{- /* ── syncPolicy: default deep-merged with per-app (app wins) ─── */}}
   {{- $defSyncPolicy := dig "spec" "syncPolicy" dict $.Values.default }}
   {{- $appSyncPolicy := $app.syncPolicy | default dict }}
-  {{- $syncPolicy := merge $appSyncPolicy $defSyncPolicy }}
+  {{- $syncPolicy := mergeOverwrite (deepCopy $defSyncPolicy) $appSyncPolicy }}
   {{- if $syncPolicy }}
   syncPolicy:
     {{- $syncPolicy | toYaml | nindent 4 }}

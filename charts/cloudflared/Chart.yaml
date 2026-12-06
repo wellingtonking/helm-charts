@@ -7,5 +7,5 @@ maintainers:
     email: cdemers@wellingtonking.com
     url: https://wellingtonking.com
 type: application
-version: 0.1.0
-appVersion: "2026.3.0"
+version: 0.2.0
+appVersion: "2026.12.0"

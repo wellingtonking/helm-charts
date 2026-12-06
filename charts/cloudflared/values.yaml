@@ -1,9 +1,13 @@
 ---
 replicaCount: 1
 
+# Allow cloudflared its default 30-second drain plus time to exit.
+terminationGracePeriodSeconds: 40
+
 image:
   repository: cloudflare/cloudflared
-  tag: "2026.3.0"  # March 9 2026
+  # An empty tag uses Chart.appVersion.
+  tag: ""
   pullPolicy: IfNotPresent
 
 cloudflare:
@@ -15,19 +19,29 @@ cloudflare:
   tunnelToken: ""
 
 tunnel:
+  # The probes and optional Service share this port. The listener must be reachable on the Pod IP.
   metricsAddress: "0.0.0.0:2000"
   noAutoUpdate: true
 
-  # Extra args appended after `tunnel run`
-  extraArgs: []
+  # Preserve IPv4 by default. Set to "auto" to use cloudflared's current default, or "6" for IPv6.
+  # TUNNEL_EDGE_IP_VERSION in extraEnv takes precedence.
+  edgeIPVersion: "4"
+
+  # Tunnel options inserted before `run`. Set the listener through metricsAddress.
+  # If you extend --grace-period, increase terminationGracePeriodSeconds too.
+  extraTunnelArgs: []
   # Example:
-  # extraArgs:
+  # extraTunnelArgs:
   #   - --loglevel
   #   - info
+
+  # Run options appended after `run`.
+  extraArgs: []
 
 serviceAccount:
   create: true
   name: ""
+  automountToken: false
 
 podAnnotations: {}
 podLabels: {}

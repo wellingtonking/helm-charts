@@ -1,3 +1,13 @@
+{{- $metricsPort := trimPrefix ":" (regexFind ":[0-9]+$" .Values.tunnel.metricsAddress) | atoi -}}
+{{- if or (lt $metricsPort 1) (gt $metricsPort 65535) -}}
+{{- fail "tunnel.metricsAddress must end with a port between 1 and 65535" -}}
+{{- end -}}
+{{- $hasEdgeIPVersionEnv := false -}}
+{{- range .Values.extraEnv -}}
+{{- if eq .name "TUNNEL_EDGE_IP_VERSION" -}}
+{{- $hasEdgeIPVersionEnv = true -}}
+{{- end -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -25,13 +35,15 @@ spec:
         {{- end }}
     spec:
       serviceAccountName: {{ include "cloudflared-remote.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountToken }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       {{- with .Values.podSecurityContext }}
       securityContext:
 {{ toYaml . | indent 8 }}
       {{- end }}
       containers:
         - name: cloudflared
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: {{ printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
             - tunnel
@@ -40,11 +52,12 @@ spec:
             {{- end }}
             - --metrics
             - {{ .Values.tunnel.metricsAddress | quote }}
-            - run
-            {{- with .Values.tunnel.extraArgs }}
-            {{- range . }}
+            {{- range .Values.tunnel.extraTunnelArgs }}
             - {{ . | quote }}
             {{- end }}
+            - run
+            {{- range .Values.tunnel.extraArgs }}
+            - {{ . | quote }}
             {{- end }}
           env:
             - name: TUNNEL_TOKEN
@@ -52,16 +65,20 @@ spec:
                 secretKeyRef:
                   name: {{ default (printf "%s-token" (include "cloudflared-remote.fullname" .)) .Values.cloudflare.existingSecret }}
                   key: {{ .Values.cloudflare.existingSecretKey }}
+            {{- if not $hasEdgeIPVersionEnv }}
+            - name: TUNNEL_EDGE_IP_VERSION
+              value: {{ .Values.tunnel.edgeIPVersion | quote }}
+            {{- end }}
             {{- with .Values.extraEnv }}
 {{ toYaml . | indent 12 }}
             {{- end }}
           ports:
             - name: metrics
-              containerPort: 2000
+              containerPort: {{ $metricsPort }}
               protocol: TCP
           livenessProbe:
             httpGet:
-              path: /ready
+              path: /healthcheck
               port: metrics
             initialDelaySeconds: 10
             periodSeconds: 10
